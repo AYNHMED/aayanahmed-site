@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>aayanahmed — AAYAN_OS</title>
+<meta name="description" content="Personal portfolio of Aayan Ahmed. Software, cybersecurity, and STEM mentorship, served as a retro operating system.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2326c8;
+  --blue-deep:#15179a;
+  --cyan:#8df1ea;
+  --cyan-soft:#aef6f0;
+  --pink:#ff5db1;
+  --pink-hot:#ff2e9a;
+  --yellow:#ffd23f;
+  --white:#fffdf5;
+  --ink:#0a0a0a;
+  --phosphor:#7df5ec;
+  --phosphor-dim:#2e7a75;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,'Courier New',monospace;
+  --pixel:'VT323',var(--mono);
+  --hard:6px 6px 0 var(--ink);
+  --hard-lg:10px 10px 0 var(--ink);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--blue-deep);
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:15px;
+  line-height:1.55;
+  overflow:hidden;
+}
+button{font-family:inherit;cursor:pointer}
+a{color:var(--blue-deep);font-weight:600}
+:focus-visible{outline:3px solid var(--pink-hot);outline-offset:2px}
+::selection{background:var(--pink);color:var(--ink)}
+
+#crt{
+  position:fixed;inset:0;
+  display:grid;place-items:center;
+  background:
+    radial-gradient(120% 90% at 50% 40%, #1c1f6e 0%, #0c0d3d 70%);
+  z-index:100;
+  transition:opacity .6s ease, visibility .6s;
+}
+#crt.off{opacity:0;visibility:hidden;pointer-events:none}
+.bezel{
+  width:min(880px,92vw);
+  aspect-ratio:4/3;
+  max-height:86vh;
+  background:#d8d3c4;
+  border:4px solid var(--ink);
+  border-radius:22px;
+  padding:clamp(14px,3vw,32px);
+  box-shadow:var(--hard-lg), inset 0 3px 0 rgba(255,255,255,.5);
+  display:flex;flex-direction:column;gap:12px;
+}
+.tube{
+  position:relative;flex:1;
+  background:#020413;
+  border:4px solid var(--ink);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:inset 0 0 70px rgba(0,0,0,.9);
+}
+.tube::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(255,255,255,.04) 0 1px, transparent 1px 3px);
+  mix-blend-mode:overlay;
+}
+.tube-inner{
+  position:absolute;inset:0;
+  padding:clamp(16px,4vw,40px);
+  color:var(--phosphor);
+  font-family:var(--pixel);
+  font-size:clamp(18px,2.6vw,24px);
+  line-height:1.35;
+  text-shadow:0 0 8px rgba(125,245,236,.55);
+  overflow:hidden;
+  transform-origin:50% 50%;
+}
+.power-stage{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.power-stage .brand{
+  font-family:var(--pixel);
+  font-size:clamp(40px,8vw,76px);
+  letter-spacing:.04em;
+  color:var(--phosphor);
+  text-shadow:4px 4px 0 var(--pink-hot);
+  animation:brand-jitter 5s steps(1) infinite;
+}
+@keyframes brand-jitter{
+  0%,92%,100%{transform:none}
+  93%{transform:translateX(2px)}
+  94%{transform:translateX(-2px)}
+  95%{transform:none}
+}
+.power-stage .sub{color:var(--phosphor-dim);font-size:clamp(16px,2.4vw,20px);margin-top:6px}
+#power-btn{
+  margin-top:34px;
+  background:var(--pink);
+  border:3px solid var(--ink);
+  color:var(--ink);
+  font-family:var(--pixel);
+  font-size:clamp(20px,3vw,26px);
+  padding:14px 34px;
+  letter-spacing:.08em;
+  box-shadow:var(--hard);
+  position:relative;overflow:hidden;
+  transition:transform .12s, box-shadow .12s, background .12s;
+}
+#power-btn:hover{background:var(--pink-hot);transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--ink)}
+#power-btn:active{transform:translate(6px,6px);box-shadow:0 0 0 var(--ink)}
+#power-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-130%)}
+#power-btn:hover::after{animation:sheen 1s ease forwards}
+@keyframes sheen{to{transform:translateX(130%)}}
+#boot-log{display:none;white-space:pre-wrap;height:100%;overflow:hidden}
+#boot-log .ok{color:var(--yellow)}
+#boot-log .warn{color:var(--pink)}
+.cursor::after{content:"█";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.tube.opening .tube-inner{animation:crt-open 1.1s cubic-bezier(.25,.9,.3,1) both}
+@keyframes crt-open{
+  0%{transform:scale(.55,.004);filter:brightness(8) saturate(.1);opacity:.9}
+  35%{transform:scale(1,.004);filter:brightness(8) saturate(.1);opacity:1}
+  55%{transform:scale(1,.02);filter:brightness(5)}
+  75%{transform:scale(1,1.02);filter:brightness(2)}
+  88%{transform:scale(1,1);filter:brightness(1.35)}
+  100%{transform:scale(1,1);filter:brightness(1)}
+}
+.sweep{
+  position:absolute;left:0;right:0;top:-140px;height:130px;
+  background:linear-gradient(180deg,transparent,rgba(125,245,236,.08) 45%,rgba(255,255,255,.05) 50%,transparent);
+  pointer-events:none;opacity:0;
+}
+.tube.live .sweep{opacity:1;animation:sweep 7s linear infinite}
+@keyframes sweep{from{top:-140px}to{top:100%}}
+.tube.live{animation:phosphor-hum 4s ease-in-out infinite}
+@keyframes phosphor-hum{0%,100%{filter:brightness(1)}50%{filter:brightness(1.05)}}
+.bootbar{display:inline-block;width:min(300px,52%);height:.7em;border:2px solid var(--phosphor);padding:2px;vertical-align:baseline;margin:0 .4em}
+.bootbar i{display:block;height:100%;width:0;background:var(--phosphor);box-shadow:0 0 12px rgba(125,245,236,.8);transition:width .08s linear}
+#skip-boot{
+  position:absolute;right:14px;bottom:10px;
+  background:none;border:none;
+  color:var(--phosphor-dim);
+  font-family:var(--pixel);font-size:16px;
+  display:none;
+}
+#skip-boot:hover{color:var(--phosphor)}
+.bezel-foot{display:flex;justify-content:space-between;align-items:center;color:#5a564a;font-size:12px;letter-spacing:.18em;font-weight:600}
+#model-tag{background:none;border:none;color:#5a564a;font:inherit;letter-spacing:inherit;padding:0;cursor:pointer;transition:color .15s}
+#model-tag:hover{color:var(--pink-hot)}
+.led{width:12px;height:12px;border-radius:50%;background:#6e6a5c;border:2px solid var(--ink)}
+.led.on{background:var(--pink-hot);animation:led-pulse 2s ease-in-out infinite}
+@keyframes led-pulse{50%{box-shadow:0 0 14px rgba(255,46,154,.9)}}
+
+#desktop{
+  position:fixed;inset:0;
+  background:var(--blue);
+  opacity:0;visibility:hidden;
+  transition:opacity .8s ease;
+  overflow:hidden;
+}
+#desktop.on{opacity:1;visibility:visible}
+#desktop::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:90;
+  background:repeating-linear-gradient(0deg, rgba(0,0,0,.09) 0 1px, transparent 1px 4px);
+  opacity:.45;
+}
+#desktop.on .flicker{
+  position:fixed;inset:0;pointer-events:none;z-index:91;
+  background:#fff;
+  opacity:0;
+  animation:crt-flicker 9s steps(1) infinite;
+}
+@keyframes crt-flicker{
+  0%,96.4%,97.2%,100%{opacity:0}
+  96.6%{opacity:.025}
+  96.8%{opacity:0}
+  97%{opacity:.04}
+}
+#net{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wallmark{
+  position:absolute;left:50%;top:42%;
+  transform:translate(-50%,-50%);
+  text-align:center;
+  pointer-events:none;
+  user-select:none;
+}
+.wallmark h1{
+  font-family:var(--pixel);
+  font-size:clamp(60px,12vw,150px);
+  letter-spacing:.05em;
+  color:var(--cyan);
+  -webkit-text-stroke:3px var(--ink);
+  text-shadow:8px 8px 0 var(--ink);
+  opacity:.9;
+}
+.wallmark p{letter-spacing:.5em;font-size:12px;text-transform:uppercase;color:var(--white);font-weight:700;text-shadow:2px 2px 0 var(--ink)}
+#desktop.on .wallmark{animation:mark-in 1.4s .2s ease both}
+@keyframes mark-in{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
+#desktop.on .wallmark h1{animation:breathe 8s ease-in-out 2s infinite}
+@keyframes breathe{50%{transform:scale(1.012);text-shadow:10px 10px 0 var(--ink)}}
+
+#icons{
+  position:absolute;top:22px;left:22px;
+  display:flex;flex-direction:column;gap:8px;
+  z-index:10;
+}
+.icon{
+  background:none;border:2px solid transparent;
+  color:var(--white);
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  width:100px;padding:10px 4px;
+  transition:transform .18s, background .18s, border-color .18s;
+}
+.icon:hover{transform:translateY(-3px);background:rgba(0,0,0,.18);border-color:var(--ink)}
+.icon:active{transform:translateY(0)}
+.icon .glyph{
+  width:50px;height:50px;
+  display:grid;place-items:center;
+  font-family:var(--pixel);font-size:26px;
+  border:3px solid var(--ink);
+  background:var(--cyan);
+  color:var(--ink);
+  box-shadow:4px 4px 0 var(--ink);
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.4), box-shadow .18s, background .18s;
+}
+.icon:hover .glyph{transform:rotate(-5deg) scale(1.1);box-shadow:6px 6px 0 var(--ink)}
+.icon:active .glyph{transform:scale(.92);box-shadow:2px 2px 0 var(--ink)}
+.icon[data-app="about"] .glyph{background:var(--white)}
+.icon[data-app="dev"] .glyph{background:var(--yellow)}
+.icon[data-app="ctf"] .glyph{background:var(--pink)}
+.icon[data-app="mentor"] .glyph{background:var(--cyan)}
+.icon[data-app="terminal"] .glyph{background:var(--ink);color:var(--phosphor)}
+.icon[data-app="contact"] .glyph{background:var(--white)}
+.icon .label{font-size:12px;font-weight:600;text-shadow:2px 2px 0 var(--ink);letter-spacing:.02em}
+#desktop.on #icons .icon{animation:icon-in .5s cubic-bezier(.2,.9,.3,1.35) backwards}
+#desktop.on #icons .icon:nth-child(1){animation-delay:.25s}
+#desktop.on #icons .icon:nth-child(2){animation-delay:.33s}
+#desktop.on #icons .icon:nth-child(3){animation-delay:.41s}
+#desktop.on #icons .icon:nth-child(4){animation-delay:.49s}
+#desktop.on #icons .icon:nth-child(5){animation-delay:.57s}
+#desktop.on #icons .icon:nth-child(6){animation-delay:.65s}
+@keyframes icon-in{from{opacity:0;transform:translateY(16px) scale(.82)}to{opacity:1;transform:none}}
+
+.window{
+  position:absolute;
+  width:min(580px,94vw);
+  background:var(--cyan);
+  color:var(--ink);
+  border:3px solid var(--ink);
+  box-shadow:var(--hard-lg);
+  display:none;
+  flex-direction:column;
+  max-height:min(78vh,660px);
+  z-index:20;
+  transition:box-shadow .2s;
+}
+.window.open{display:flex;animation:win-pop .38s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes win-pop{from{opacity:0;transform:scale(.9) translateY(16px)}to{opacity:1;transform:none}}
+.window.closing{animation:win-zap .22s ease-in forwards}
+@keyframes win-zap{40%{transform:scale(1.03,.9)}to{opacity:0;transform:scale(1.1,.02)}}
+.window.minimizing{animation:win-min .32s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes win-min{to{opacity:0;transform:translateY(48vh) scale(.3) rotate(2deg)}}
+.window.focused{box-shadow:14px 14px 0 var(--ink)}
+.window.dragging{box-shadow:18px 18px 0 rgba(10,10,10,.85)}
+.window.snapping{transition:left .35s cubic-bezier(.2,.9,.25,1.15), top .35s cubic-bezier(.2,.9,.25,1.15), width .35s cubic-bezier(.2,.9,.25,1.15), height .35s cubic-bezier(.2,.9,.25,1.15), box-shadow .2s}
+.titlebar{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;
+  border-bottom:3px solid var(--ink);
+  background:var(--pink);
+  cursor:grab;
+  user-select:none;
+  touch-action:none;
+}
+.window.dragging .titlebar{cursor:grabbing}
+.window.focused .titlebar{background:var(--pink-hot)}
+.titlebar .title{
+  font-weight:700;font-size:13px;letter-spacing:.06em;flex:1;
+  background:var(--white);border:2px solid var(--ink);
+  padding:1px 10px;box-shadow:2px 2px 0 var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.win-btn{
+  width:26px;height:26px;flex:none;
+  border:2px solid var(--ink);
+  background:var(--white);
+  font-weight:700;font-size:13px;line-height:1;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .1s, box-shadow .1s, background .1s;
+}
+.win-btn:hover{background:var(--yellow);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.win-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.win-body{padding:18px 20px;overflow:auto;font-size:14px;background:var(--cyan-soft)}
+.win-body h2{font-family:var(--pixel);font-size:32px;letter-spacing:.02em;margin-bottom:8px;text-shadow:3px 3px 0 var(--pink)}
+.win-body h3{
+  font-size:12px;text-transform:uppercase;letter-spacing:.14em;
+  margin:18px 0 10px;display:inline-block;
+  background:var(--ink);color:var(--cyan);padding:3px 10px;
+  box-shadow:3px 3px 0 var(--pink-hot);
+}
+.win-body p{margin-bottom:10px}
+.win-body p:last-child{margin-bottom:0}
+.win-body a{background-image:linear-gradient(var(--pink-hot),var(--pink-hot));background-size:100% 3px;background-repeat:no-repeat;background-position:0 100%;text-decoration:none;transition:background-size .2s, color .15s}
+.win-body a:hover{background-size:100% 100%;color:var(--white)}
+.manifesto{white-space:pre-wrap;font-size:13.5px;line-height:1.65}
+.manifesto .head{font-weight:700;font-size:15px}
+.tag-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.tag{
+  font-size:11px;font-weight:600;letter-spacing:.06em;
+  border:2px solid var(--ink);padding:2px 10px;background:var(--white);
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .15s, box-shadow .15s, background .15s;
+}
+.tag:hover{transform:translate(-2px,-2px) rotate(-1.5deg);box-shadow:5px 5px 0 var(--ink);background:var(--yellow)}
+.res-item{margin-bottom:16px;border:2px solid var(--ink);background:var(--white);padding:12px 14px;box-shadow:5px 5px 0 var(--ink);transition:transform .18s, box-shadow .18s}
+.res-item:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.res-item .head{display:flex;justify-content:space-between;gap:10px;font-weight:700;flex-wrap:wrap}
+.res-item .meta{font-size:11px;background:var(--pink);border:2px solid var(--ink);padding:0 8px;align-self:center}
+.res-item ul{margin:8px 0 0 18px}
+.res-item li{margin-bottom:5px}
+.stat{
+  display:inline-block;font-family:var(--pixel);font-size:40px;
+  background:var(--yellow);border:3px solid var(--ink);
+  padding:2px 16px;box-shadow:5px 5px 0 var(--ink);
+  margin:4px 8px 10px 0;
+}
+.stat small{font-family:var(--mono);font-size:11px;display:block;letter-spacing:.1em;text-transform:uppercase}
+
+.window[data-app="terminal"] .win-body{background:#06081d;color:var(--phosphor);font-size:13.5px;display:flex;flex-direction:column;min-height:300px}
+#term-out{white-space:pre-wrap;word-break:break-word}
+#term-out .cmd-echo{color:var(--pink)}
+#term-out .err{color:var(--pink-hot)}
+#term-out .hl{color:var(--yellow)}
+.term-line{display:flex;gap:8px;margin-top:8px}
+.prompt{color:var(--yellow);flex:none;animation:prompt-glow 3s ease-in-out infinite}
+@keyframes prompt-glow{50%{text-shadow:0 0 9px rgba(255,210,63,.7)}}
+#term-in{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--phosphor);font-family:var(--mono);font-size:13.5px;
+  caret-color:var(--yellow);
+}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{
+  background:#10142e;border:2px solid var(--phosphor);
+  color:var(--phosphor);
+  font-size:12px;padding:3px 10px;
+  box-shadow:3px 3px 0 rgba(125,245,236,.35);
+  transition:transform .15s, box-shadow .15s, background .15s;
+}
+.chip:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 rgba(125,245,236,.45);background:#181d3f}
+
+.window[data-app="ctf"] .win-body{background:#0d0d1f;color:var(--white)}
+.window[data-app="ctf"] h2{color:var(--pink);text-shadow:3px 3px 0 var(--ink)}
+.window[data-app="ctf"] h3{box-shadow:3px 3px 0 var(--cyan)}
+.vault-intro{color:#aeb3d8;font-size:13px;margin-bottom:12px}
+.vault-item{
+  border:2px solid var(--white);
+  padding:12px 14px;
+  margin-bottom:14px;
+  background:#15152e;
+  box-shadow:5px 5px 0 rgba(255,93,177,.4);
+  transition:transform .18s, box-shadow .18s, border-color .25s;
+}
+.vault-item:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 rgba(255,93,177,.5)}
+.vault-item.decrypted{border-color:var(--phosphor);box-shadow:5px 5px 0 rgba(125,245,236,.4)}
+.vault-item .vt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.vault-item .vname{font-weight:700;color:var(--yellow);font-size:13px;letter-spacing:.04em}
+.vault-item .vstatus{font-size:10px;letter-spacing:.18em;color:var(--pink);font-weight:700}
+.vault-item.decrypted .vstatus{color:var(--phosphor)}
+.vault-item .vbody{font-size:13px;color:#8d92c0;min-height:38px}
+.vault-item.decrypted .vbody{color:var(--white)}
+.vault-item .vtags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.vault-item .vtag{font-size:10px;letter-spacing:.08em;color:var(--cyan);border:1px solid #3c3f6e;padding:1px 7px}
+.decrypt-btn{
+  background:var(--pink);border:2px solid var(--ink);color:var(--ink);
+  font-size:11px;font-weight:700;letter-spacing:.1em;padding:5px 14px;
+  box-shadow:3px 3px 0 var(--ink);margin-top:10px;
+  transition:transform .12s, box-shadow .12s, background .12s;
+}
+.decrypt-btn:hover{background:var(--pink-hot);transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.decrypt-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.vault-item:not(.decrypted) .decrypt-btn{animation:dec-pulse 2.4s ease-in-out infinite}
+@keyframes dec-pulse{50%{box-shadow:3px 3px 0 var(--ink),0 0 14px rgba(255,46,154,.55)}}
+.vault-item.decrypted .decrypt-btn{background:var(--phosphor);animation:none;pointer-events:none}
+#flag-line{display:none;margin-top:4px;color:var(--phosphor);font-size:13px}
+
+.contact-list{list-style:none;margin-top:8px}
+.contact-list li{
+  display:flex;gap:12px;margin-bottom:12px;align-items:center;
+  background:var(--white);border:2px solid var(--ink);
+  padding:8px 12px;box-shadow:4px 4px 0 var(--ink);
+  transition:transform .15s, box-shadow .15s;
+}
+.contact-list li:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.contact-list .k{flex:none;width:74px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:var(--cyan);border:2px solid var(--ink);text-align:center}
+
+#taskbar{
+  position:fixed;left:0;right:0;bottom:0;
+  height:50px;
+  background:var(--cyan);
+  border-top:3px solid var(--ink);
+  display:flex;align-items:center;gap:10px;
+  padding:0 12px;
+  z-index:95;
+}
+#desktop.on #taskbar{animation:bar-in .6s .45s cubic-bezier(.2,.9,.3,1) backwards}
+@keyframes bar-in{from{transform:translateY(110%)}to{transform:none}}
+#taskbar .tb-brand{
+  font-family:var(--pixel);font-size:22px;color:var(--ink);
+  letter-spacing:.05em;padding:0 12px 0 4px;border-right:3px solid var(--ink);
+  animation:brand-hum 6s ease-in-out infinite;
+}
+@keyframes brand-hum{50%{text-shadow:3px 3px 0 var(--pink)}}
+#task-items{display:flex;gap:8px;flex:1;overflow-x:auto;padding:4px 0}
+.task-btn{
+  background:var(--white);border:2px solid var(--ink);color:var(--ink);
+  font-size:12px;font-weight:600;padding:4px 12px;white-space:nowrap;
+  box-shadow:3px 3px 0 var(--ink);
+  transition:transform .15s, box-shadow .15s, background .15s;
+}
+.task-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.task-btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+.task-btn.active{background:var(--yellow);animation:task-glow 2.6s ease-in-out infinite}
+@keyframes task-glow{50%{box-shadow:3px 3px 0 var(--ink),0 0 12px rgba(255,210,63,.6)}}
+#clock{font-size:12px;font-weight:700;color:var(--ink);letter-spacing:.08em;flex:none;background:var(--white);border:2px solid var(--ink);padding:3px 10px;box-shadow:3px 3px 0 var(--ink)}
+#clock .colon{animation:blink 1s steps(1) infinite}
+
+@media (max-width:720px){
+  #icons{flex-direction:row;flex-wrap:wrap;left:10px;right:10px;top:14px;justify-content:flex-start}
+  .icon{width:88px}
+  .wallmark{top:54%}
+  .window{
+    inset:10px 10px 60px 10px !important;
+    width:auto !important;height:auto !important;max-height:none;
+  }
+  .titlebar{cursor:default}
+  .win-btn[data-act="max"]{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<div id="crt" role="dialog" aria-label="Boot screen">
+  <div class="bezel">
+    <div class="tube" id="tube">
+      <div class="tube-inner">
+        <div class="power-stage" id="power-stage">
+          <div>
+            <div class="brand">AAYAN_OS</div>
+            <div class="sub">personal computing environment · firmware 2.0</div>
+            <button id="power-btn" aria-label="Turn computer on">▶ TURN COMPUTER ON</button>
+          </div>
+        </div>
+        <div id="boot-log" aria-live="polite"></div>
+        <button id="skip-boot">[ skip ]</button>
+      </div>
+      <div class="sweep" aria-hidden="true"></div>
+    </div>
+    <div class="bezel-foot">
+      <button id="model-tag" title="hm, that doesn't look like a model number">AAYANAHMED · MODEL 0x41594E484D4544</button>
+      <span class="led" id="led" aria-hidden="true"></span>
+    </div>
+  </div>
+</div>
+
+<div id="desktop" aria-hidden="true">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="flicker" aria-hidden="true"></div>
+  <div class="wallmark">
+    <h1>aayanahmed</h1>
+    <p>build · break · teach</p>
+  </div>
+
+  <nav id="icons" aria-label="Desktop icons">
+    <button class="icon" data-app="about"><span class="glyph">i</span><span class="label">about.txt</span></button>
+    <button class="icon" data-app="dev"><span class="glyph">{ }</span><span class="label">dev_tools.exe</span></button>
+    <button class="icon" data-app="ctf"><span class="glyph">⚷</span><span class="label">ctf_vault.exe</span></button>
+    <button class="icon" data-app="mentor"><span class="glyph">∑</span><span class="label">mentor.exe</span></button>
+    <button class="icon" data-app="terminal"><span class="glyph">›_</span><span class="label">terminal.exe</span></button>
+    <button class="icon" data-app="contact"><span class="glyph">@</span><span class="label">contact.exe</span></button>
+  </nav>
+
+  <section class="window" data-app="about" aria-label="About me window">
+    <div class="titlebar"><span class="title">C:\AAYAN\about.txt</span><button class="win-btn" data-act="min" aria-label="Minimize">_</button><button class="win-btn" data-act="max" aria-label="Maximize">□</button><button class="win-btn" data-act="close" aria-label="Close">×</button></div>
+    <div class="win-body">
+      <div class="manifesto"><span class="head">Hi, I'm Aayan.</span>
+
+I spend half my time legally breaking into servers, and the other half trying to figure out why my own code won't compile.
+
+My background is in cyber security. I reverse-engineer compiled binaries, shatter block ciphers, and stare at network logs until the Matrix code finally makes sense. I treat everything as a system that can be dismantled, which is great for finding vulnerabilities in a Linux box, but terrible for putting together IKEA furniture.
+
+I love coding because it's the only discipline where you can create something out of nothing, break it entirely by missing a single semicolon, and then spend three hours questioning your life choices before finally fixing it. I write code meant to be read, and I build interfaces meant to be understood—mostly so Future Aayan doesn't hold a grudge against Past Aayan.
+
+Now, my trajectory is aimed entirely at Artificial Intelligence. Why? Because manually auditing authentication flows and hardening Windows servers is great, but I'd much rather build a system that learns to do it for me. I am leveraging my foundations in Python, Java, and systems architecture to engineer AI that adapts to complex problems, understands the world, and—most importantly—can one day debug my code for me while I take a nap.</div>
+    </div>
+  </section>
+
+  <section class="window" data-app="dev" aria-label="Development window">
+    <div class="titlebar"><span class="title">dev_tools.exe — software &amp; UI</span><button class="win-btn" data-act="min" aria-label="Minimize">_</button><button class="win-btn" data-act="max" aria-label="Maximize">□</button><button class="win-btn" data-act="close" aria-label="Close">×</button></div>
+    <div class="win-body">
+      <h2>Software &amp; UI Design</h2>
+      <h3>What I build</h3>
+      <div class="res-item">
+        <div class="head"><span>Interactive Applications</span><span class="meta">JavaScript</span></div>
+        <ul>
+          <li>Interactive apps in vanilla JavaScript with fluid, frame-stable animation.</li>
+          <li>State-dependent response logic: the interface reacts to what the user has done, not just what they clicked.</li>
+          <li>This entire site is an example. Window manager, drag physics, boot sequence, terminal. Zero dependencies. View source to grade my work.</li>
+        </ul>
+      </div>
+      <div class="res-item">
+        <div class="head"><span>Custom CSS Systems</span><span class="meta">CSS</span></div>
+        <ul>
+          <li>Design tokens, layered z-index management, hard-shadow component systems built from scratch.</li>
+          <li>Motion with intentional easing curves that respects reduced-motion preferences.</li>
+          <li>Single-file, dependency-free builds that stay fast on low-end hardware.</li>
+        </ul>
+      </div>
+      <h3>Toolbox</h3>
+      <div class="tag-row">
+        <span class="tag">JavaScript</span><span class="tag">Java</span><span class="tag">Python</span><span class="tag">CSS</span><span class="tag">Linux</span><span class="tag">systems architecture</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="window" data-app="ctf" aria-label="CTF vault window">
+    <div class="titlebar"><span class="title">ctf_vault.exe — clearance: guest</span><button class="win-btn" data-act="min" aria-label="Minimize">_</button><button class="win-btn" data-act="max" aria-label="Maximize">□</button><button class="win-btn" data-act="close" aria-label="Close">×</button></div>
+    <div class="win-body">
+      <h2>// CTF VAULT</h2>
+      <p class="vault-intro">Field records from the National Youth Cyber Defense Competition, the Commonwealth Cyber Cup, and the National Cyber League. Decrypt to read.</p>
+      <div class="vault-item" data-plain="Reverse-engineered compiled binaries to recover program logic, tracing execution paths and unpacking obfuscation until the intended behavior surfaced.">
+        <div class="vt"><span class="vname">REV_ENG.log</span><span class="vstatus">ENCRYPTED</span></div>
+        <div class="vbody"></div>
+        <div class="vtags"><span class="vtag">reverse engineering</span><span class="vtag">binaries</span><span class="vtag">disassembly</span></div>
+        <button class="decrypt-btn">DECRYPT</button>
+      </div>
+      <div class="vault-item" data-plain="Broke block-cipher challenges by analyzing modes of operation and key handling, then scripting decryption end to end to recover plaintext.">
+        <div class="vt"><span class="vname">CRYPTO.log</span><span class="vstatus">ENCRYPTED</span></div>
+        <div class="vbody"></div>
+        <div class="vtags"><span class="vtag">cryptography</span><span class="vtag">block ciphers</span><span class="vtag">scripting</span></div>
+        <button class="decrypt-btn">DECRYPT</button>
+      </div>
+      <div class="vault-item" data-plain="Worked web security targets end to end: mapping request flows, analyzing trust placed in client-controlled input, and chaining misconfigurations into solves.">
+        <div class="vt"><span class="vname">WEB_SEC.log</span><span class="vstatus">ENCRYPTED</span></div>
+        <div class="vbody"></div>
+        <div class="vtags"><span class="vtag">web security</span><span class="vtag">recon</span><span class="vtag">chaining</span></div>
+        <button class="decrypt-btn">DECRYPT</button>
+      </div>
+      <div class="vault-item" data-plain="Identified server-side vulnerabilities including command injection, demonstrated impact, then wrote the mitigation: strict input validation, parameterized execution, and least privilege.">
+        <div class="vt"><span class="vname">HARDENING.log</span><span class="vstatus">ENCRYPTED</span></div>
+        <div class="vbody"></div>
+        <div class="vtags"><span class="vtag">command injection</span><span class="vtag">mitigation</span><span class="vtag">server-side</span></div>
+        <button class="decrypt-btn">DECRYPT</button>
+      </div>
+      <p id="flag-line">flag{you_decrypted_the_whole_vault_hire_this_person}</p>
+    </div>
+  </section>
+
+  <section class="window" data-app="mentor" aria-label="Mentorship window">
+    <div class="titlebar"><span class="title">mentor.exe — STEM education</span><button class="win-btn" data-act="min" aria-label="Minimize">_</button><button class="win-btn" data-act="max" aria-label="Maximize">□</button><button class="win-btn" data-act="close" aria-label="Close">×</button></div>
+    <div class="win-body">
+      <h2>Teaching as Proof of Mastery</h2>
+      <p>If you can't explain a system simply to a beginner, you don't truly understand it. Teaching is how I pressure-test my own knowledge.</p>
+      <div class="stat">+30%<small>student performance</small></div>
+      <h3>Roles</h3>
+      <div class="res-item">
+        <div class="head"><span>Chapter Lead &amp; STEM Educator</span><span class="meta">Inspire Curiosity</span></div>
+        <ul>
+          <li>Lead a local chapter and teach STEM fundamentals to younger students.</li>
+          <li>Break down complex computational logic into steps a beginner can hold in their head.</li>
+          <li>Design sessions where students build something working before the hour ends.</li>
+        </ul>
+      </div>
+      <div class="res-item">
+        <div class="head"><span>Private Tutor</span><span class="meta">independent</span></div>
+        <ul>
+          <li>One-on-one tutoring with measurable results: a 30% improvement in student performance.</li>
+          <li>Diagnose where understanding actually breaks, then rebuild from that point instead of re-lecturing.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="window" data-app="terminal" aria-label="Terminal window">
+    <div class="titlebar"><span class="title">terminal.exe — guest@aayan_os</span><button class="win-btn" data-act="min" aria-label="Minimize">_</button><button class="win-btn" data-act="max" aria-label="Maximize">□</button><button class="win-btn" data-act="close" aria-label="Close">×</button></div>
+    <div class="win-body" id="term-body">
+      <div id="term-out">AAYAN_OS shell v2.0 — type <span class="hl">help</span> or tap a command below.</div>
+      <div class="term-line">
+        <span class="prompt">guest@aayan_os:~$</span>
+        <input id="term-in" autocomplete="off" spellcheck="false" aria-label="Terminal input">
+      </div>
+      <div class="chips" aria-label="Quick commands">
+        <button class="chip" data-cmd="help">help</button>
+        <button class="chip" data-cmd="whoami">whoami</button>
+        <button class="chip" data-cmd="ls">ls</button>
+        <button class="chip" data-cmd="open ctf">open ctf</button>
+        <button class="chip" data-cmd="neofetch">neofetch</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="window" data-app="contact" aria-label="Contact window">
+    <div class="titlebar"><span class="title">contact.exe</span><button class="win-btn" data-act="min" aria-label="Minimize">_</button><button class="win-btn" data-act="max" aria-label="Maximize">□</button><button class="win-btn" data-act="close" aria-label="Close">×</button></div>
+    <div class="win-body">
+      <h2>Contact</h2>
+      <p>Open a channel. I respond fastest to email.</p>
+      <ul class="contact-list">
+        <li><span class="k">email</span><a href="mailto:aayan@aayanahmed.com">aayan@aayanahmed.com</a></li>
+        <li><span class="k">github</span><a href="https://github.com/AYNHMED" target="_blank" rel="noopener">github.com/AYNHMED</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <div id="taskbar">
+    <span class="tb-brand">AAYAN_OS</span>
+    <div id="task-items" aria-label="Open windows"></div>
+    <span id="clock"></span>
+  </div>
+</div>
+
+<script>
+(function(){
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const crt=document.getElementById('crt');
+  const tube=document.getElementById('tube');
+  const powerStage=document.getElementById('power-stage');
+  const powerBtn=document.getElementById('power-btn');
+  const bootLog=document.getElementById('boot-log');
+  const skipBtn=document.getElementById('skip-boot');
+  const led=document.getElementById('led');
+  const desktop=document.getElementById('desktop');
+
+  let booted=false;
+  let bootTimers=[];
+  function later(fn,ms){bootTimers.push(setTimeout(()=>{if(!booted)fn()},ms))}
+  function loop(fn,ms){const iv=setInterval(()=>{if(booted){clearInterval(iv);return}fn(iv)},ms);bootTimers.push(iv);return iv}
+
+  function showDesktop(){
+    if(booted)return;
+    booted=true;
+    bootTimers.forEach(t=>{clearTimeout(t);clearInterval(t)});
+    crt.classList.add('off');
+    desktop.classList.add('on');
+    desktop.setAttribute('aria-hidden','false');
+    startNet();
+  }
+
+  function logEl(html){
+    const div=document.createElement('div');
+    if(html)div.innerHTML=html;
+    bootLog.appendChild(div);
+    bootLog.scrollTop=bootLog.scrollHeight;
+    return div;
+  }
+  function typeLine(text,speed,cb){
+    const div=logEl('');
+    div.classList.add('cursor');
+    let i=0;
+    loop(iv=>{
+      div.textContent=text.slice(0,++i);
+      bootLog.scrollTop=bootLog.scrollHeight;
+      if(i>=text.length){clearInterval(iv);div.classList.remove('cursor');cb&&cb()}
+    },speed);
+  }
+  function memCheck(cb){
+    const div=logEl('');
+    let k=0;
+    loop(iv=>{
+      k=Math.min(k+32,640);
+      div.textContent='Memory check ........................ '+k+'K';
+      if(k>=640){
+        clearInterval(iv);
+        div.innerHTML='Memory check ........................ 640K <span class="ok">OK</span>';
+        cb&&cb();
+      }
+    },40);
+  }
+  function modLines(lines,cb){
+    let i=0;
+    function next(){
+      if(i>=lines.length){cb&&cb();return}
+      const [html,delay]=lines[i++];
+      logEl(html);
+      later(next,delay);
+    }
+    next();
+  }
+  function bootBar(cb){
+    const div=logEl('Loading desktop <span class="bootbar"><i></i></span><span class="pct">0%</span>');
+    const fill=div.querySelector('i');
+    const pct=div.querySelector('.pct');
+    let p=0;
+    loop(iv=>{
+      p=Math.min(p+(p<70?Math.random()*10+4:Math.random()*5+1),100);
+      fill.style.width=p+'%';
+      pct.textContent=Math.floor(p)+'%';
+      if(p>=100){clearInterval(iv);cb&&cb()}
+    },70);
+  }
+  function runBoot(){
+    powerStage.style.display='none';
+    bootLog.style.display='block';
+    led.classList.add('on');
+    if(reduced){showDesktop();return}
+    tube.classList.add('opening');
+    later(()=>{
+      tube.classList.add('live');
+      skipBtn.style.display='block';
+      typeLine('AAYAN_OS BIOS v2.0 — (c) aayanahmed',22,()=>{
+        later(()=>memCheck(()=>{
+          later(()=>modLines([
+            ['Detecting drives .................... HDD0 <span class="ok">OK</span>',220],
+            ['Loading kernel /boot/aayan_os ....... <span class="ok">OK</span>',300],
+            ['insmod javascript.ko ................ <span class="ok">OK</span>',160],
+            ['insmod python.ko .................... <span class="ok">OK</span>',160],
+            ['insmod neural_net.ko ................ <span class="ok">OK</span>',160],
+            ['Starting ctf-daemon ................. <span class="ok">OK</span>',220],
+            ['Starting mentor-daemon .............. <span class="ok">OK</span>',220],
+            ['auth: granting read access to guest . <span class="ok">OK</span>',220],
+            ['<span class="warn">warn:</span> command injection attempts will be sanitized',280],
+            ['',160]
+          ],()=>bootBar(()=>{
+            later(()=>typeLine('Welcome.',60,()=>later(showDesktop,650)),250);
+          })),200);
+        }),250);
+      });
+    },1050);
+  }
+  powerBtn.addEventListener('click',runBoot,{once:true});
+  skipBtn.addEventListener('click',showDesktop);
+
+  const modelTag=document.getElementById('model-tag');
+  const modelHex='AAYANAHMED · MODEL 0x41594E484D4544';
+  let modelDecoded=false;
+  modelTag.addEventListener('click',()=>{
+    modelDecoded=!modelDecoded;
+    modelTag.textContent=modelDecoded?'AAYANAHMED · MODEL "AYNHMED" · nice decode':modelHex;
+  });
+  console.log('%c0x41594E484D4544','color:#ff5db1;font-family:monospace;font-size:14px');
+  console.log('hex-decode the model number. or just open the terminal and type "model".');
+
+  const net=document.getElementById('net');
+  const nctx=net.getContext('2d');
+  let nodes=[],pulses=[],netRunning=false;
+  function sizeNet(){
+    const dpr=Math.min(window.devicePixelRatio||1,1.5);
+    net.width=innerWidth*dpr;
+    net.height=innerHeight*dpr;
+    nctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seedNodes(){
+    const count=Math.min(64,Math.floor(innerWidth*innerHeight/22000));
+    nodes=Array.from({length:count},()=>({
+      x:Math.random()*innerWidth,
+      y:Math.random()*innerHeight,
+      vx:(Math.random()-.5)*.35,
+      vy:(Math.random()-.5)*.35,
+      r:Math.random()<.18?3:2,
+      pink:Math.random()<.22
+    }));
+    pulses=[];
+  }
+  const LINK=150;
+  function drawNet(){
+    nctx.clearRect(0,0,innerWidth,innerHeight);
+    for(const n of nodes){
+      n.x+=n.vx;n.y+=n.vy;
+      if(n.x<0||n.x>innerWidth)n.vx*=-1;
+      if(n.y<0||n.y>innerHeight)n.vy*=-1;
+    }
+    for(let i=0;i<nodes.length;i++){
+      for(let j=i+1;j<nodes.length;j++){
+        const a=nodes[i],b=nodes[j];
+        const dx=a.x-b.x,dy=a.y-b.y;
+        const d2=dx*dx+dy*dy;
+        if(d2<LINK*LINK){
+          const alpha=(1-Math.sqrt(d2)/LINK)*.32;
+          nctx.strokeStyle='rgba(141,241,234,'+alpha+')';
+          nctx.lineWidth=1;
+          nctx.beginPath();
+          nctx.moveTo(a.x,a.y);
+          nctx.lineTo(b.x,b.y);
+          nctx.stroke();
+        }
+      }
+    }
+    for(const n of nodes){
+      nctx.fillStyle=n.pink?'rgba(255,93,177,.85)':'rgba(141,241,234,.8)';
+      nctx.fillRect(n.x-n.r/2,n.y-n.r/2,n.r,n.r);
+    }
+    if(pulses.length<6&&Math.random()<.03){
+      const a=nodes[Math.floor(Math.random()*nodes.length)];
+      let best=null,bd=LINK*LINK;
+      for(const b of nodes){
+        if(b===a)continue;
+        const dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
+        if(d2<bd){bd=d2;best=b}
+      }
+      if(best)pulses.push({a,b:best,t:0});
+    }
+    for(let i=pulses.length-1;i>=0;i--){
+      const p=pulses[i];
+      p.t+=.025;
+      if(p.t>=1){pulses.splice(i,1);continue}
+      const x=p.a.x+(p.b.x-p.a.x)*p.t;
+      const y=p.a.y+(p.b.y-p.a.y)*p.t;
+      nctx.fillStyle='rgba(255,210,63,.95)';
+      nctx.beginPath();
+      nctx.arc(x,y,2.6,0,Math.PI*2);
+      nctx.fill();
+      nctx.fillStyle='rgba(255,210,63,.25)';
+      nctx.beginPath();
+      nctx.arc(x,y,6,0,Math.PI*2);
+      nctx.fill();
+    }
+    if(netRunning&&!document.hidden)requestAnimationFrame(drawNet);
+  }
+  function startNet(){
+    sizeNet();
+    seedNodes();
+    if(reduced){drawNet();return}
+    netRunning=true;
+    requestAnimationFrame(drawNet);
+  }
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&netRunning)requestAnimationFrame(drawNet);
+  });
+  let resizeT;
+  window.addEventListener('resize',()=>{
+    clearTimeout(resizeT);
+    resizeT=setTimeout(()=>{if(booted){sizeNet();seedNodes();if(reduced)drawNet()}},150);
+  });
+
+  const clock=document.getElementById('clock');
+  function tick(){
+    const d=new Date();
+    const t=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    clock.innerHTML=t.replace(':','<span class="colon">:</span>')+' · '+d.toLocaleDateString([], {month:'short',day:'numeric'});
+  }
+  tick();setInterval(tick,15000);
+
+  let zTop=20;
+  let cascade=0;
+  const windows=[...document.querySelectorAll('.window')];
+  const taskItems=document.getElementById('task-items');
+  const isMobile=()=>window.matchMedia('(max-width:720px)').matches;
+
+  function focusWin(win){
+    win.style.zIndex=++zTop;
+    windows.forEach(w=>w.classList.toggle('focused',w===win&&w.classList.contains('open')));
+    document.querySelectorAll('.task-btn').forEach(b=>b.classList.toggle('active',b.dataset.app===win.dataset.app&&win.classList.contains('open')));
+  }
+
+  function dismissWin(win,mode){
+    const cls=mode==='close'?'closing':'minimizing';
+    if(win.classList.contains(cls))return;
+    function finish(){
+      if(!win.classList.contains(cls))return;
+      win.classList.remove(cls,'open','focused');
+      const tb=taskItems.querySelector(`[data-app="${win.dataset.app}"]`);
+      if(mode==='close'){if(tb)tb.remove()}
+      else if(tb)tb.classList.remove('active');
+    }
+    if(reduced){win.classList.add(cls);finish();return}
+    win.classList.add(cls);
+    win.addEventListener('animationend',finish,{once:true});
+    setTimeout(finish,480);
+  }
+
+  function snap(win,rect){
+    win.classList.add('snapping');
+    win.style.left=rect.left+'px';
+    win.style.top=rect.top+'px';
+    win.style.width=rect.width+'px';
+    if(rect.height)win.style.height=rect.height+'px';
+    else win.style.height='';
+    setTimeout(()=>win.classList.remove('snapping'),400);
+  }
+  function toggleMax(win){
+    if(isMobile())return;
+    if(win.dataset.max==='1'){
+      win.dataset.max='';
+      snap(win,{
+        left:parseFloat(win.dataset.px)||80,
+        top:parseFloat(win.dataset.py)||60,
+        width:parseFloat(win.dataset.pw)||560
+      });
+    }else{
+      const r=win.getBoundingClientRect();
+      win.dataset.px=r.left;win.dataset.py=r.top;win.dataset.pw=r.width;
+      win.dataset.max='1';
+      snap(win,{left:10,top:10,width:innerWidth-20,height:innerHeight-72});
+    }
+    focusWin(win);
+  }
+
+  function ensureTaskBtn(app,title){
+    if(taskItems.querySelector(`[data-app="${app}"]`))return;
+    const b=document.createElement('button');
+    b.className='task-btn';
+    b.dataset.app=app;
+    b.textContent=title;
+    b.addEventListener('click',()=>{
+      const w=document.querySelector(`.window[data-app="${app}"]`);
+      if(w.classList.contains('open')&&parseInt(w.style.zIndex||0)===zTop){
+        dismissWin(w,'min');
+      }else{
+        w.classList.add('open');
+        focusWin(w);
+      }
+    });
+    taskItems.appendChild(b);
+  }
+
+  function openApp(app){
+    const win=document.querySelector(`.window[data-app="${app}"]`);
+    if(!win)return;
+    if(!win.classList.contains('open')){
+      win.classList.add('open');
+      if(!isMobile()&&!win.dataset.placed){
+        const x=Math.min(150+cascade*36, innerWidth-440);
+        const y=Math.min(56+cascade*32, innerHeight-320);
+        win.style.left=Math.max(10,x)+'px';
+        win.style.top=Math.max(10,y)+'px';
+        win.dataset.placed='1';
+        cascade=(cascade+1)%7;
+      }
+    }
+    ensureTaskBtn(app,win.querySelector('.title').textContent.split('—')[0].trim());
+    focusWin(win);
+    if(app==='terminal')setTimeout(()=>document.getElementById('term-in').focus(),60);
+  }
+
+  document.querySelectorAll('#icons .icon').forEach(ic=>{
+    ic.addEventListener('click',()=>openApp(ic.dataset.app));
+  });
+
+  windows.forEach(win=>{
+    win.addEventListener('pointerdown',()=>focusWin(win));
+    win.querySelector('[data-act="close"]').addEventListener('click',e=>{e.stopPropagation();dismissWin(win,'close')});
+    win.querySelector('[data-act="min"]').addEventListener('click',e=>{e.stopPropagation();dismissWin(win,'min')});
+    win.querySelector('[data-act="max"]').addEventListener('click',e=>{e.stopPropagation();toggleMax(win)});
+    win.querySelector('.titlebar').addEventListener('dblclick',e=>{
+      if(!e.target.closest('.win-btn'))toggleMax(win);
+    });
+
+    const bar=win.querySelector('.titlebar');
+    let drag=null;
+    function dragFrame(){
+      if(!drag)return;
+      drag.cx+=(drag.tx-drag.cx)*0.26;
+      drag.cy+=(drag.ty-drag.cy)*0.26;
+      const lag=drag.tx-drag.cx;
+      const rot=Math.max(-2.4,Math.min(2.4,lag*0.045));
+      win.style.left=drag.cx+'px';
+      win.style.top=drag.cy+'px';
+      win.style.transform='rotate('+rot+'deg)';
+      if(!drag.active&&Math.abs(lag)<.4&&Math.abs(drag.ty-drag.cy)<.4){
+        win.style.left=drag.tx+'px';
+        win.style.top=drag.ty+'px';
+        win.style.transform='';
+        win.classList.remove('dragging');
+        drag=null;
+        return;
+      }
+      requestAnimationFrame(dragFrame);
+    }
+    bar.addEventListener('pointerdown',e=>{
+      if(isMobile()||e.target.closest('.win-btn')||win.dataset.max==='1')return;
+      const r=win.getBoundingClientRect();
+      drag={active:true,offX:e.clientX-r.left,offY:e.clientY-r.top,cx:r.left,cy:r.top,tx:r.left,ty:r.top};
+      win.classList.add('dragging');
+      bar.setPointerCapture(e.pointerId);
+      if(reduced){drag.instant=true}
+      requestAnimationFrame(dragFrame);
+    });
+    bar.addEventListener('pointermove',e=>{
+      if(!drag||!drag.active)return;
+      drag.tx=Math.min(Math.max(e.clientX-drag.offX,-win.offsetWidth+90),innerWidth-70);
+      drag.ty=Math.min(Math.max(e.clientY-drag.offY,0),innerHeight-100);
+      if(drag.instant){drag.cx=drag.tx;drag.cy=drag.ty}
+    });
+    const release=()=>{if(drag)drag.active=false};
+    bar.addEventListener('pointerup',release);
+    bar.addEventListener('pointercancel',release);
+  });
+
+  const GLYPHS='ABCDEF0123456789#$%&@░▒▓';
+  function scramble(len){
+    let s='';
+    for(let i=0;i<len;i++)s+=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+    return s;
+  }
+  document.querySelectorAll('.vault-item').forEach(item=>{
+    const body=item.querySelector('.vbody');
+    const plain=item.dataset.plain;
+    body.textContent=scramble(Math.min(plain.length,120));
+    item.querySelector('.decrypt-btn').addEventListener('click',btn=>{
+      const b=btn.currentTarget;
+      item.classList.add('busy');
+      b.textContent='DECRYPTING…';
+      if(reduced){finish();return}
+      let frame=0;
+      const total=24;
+      const iv=setInterval(()=>{
+        frame++;
+        const reveal=Math.floor(plain.length*(frame/total));
+        body.textContent=plain.slice(0,reveal)+scramble(Math.max(0,Math.min(plain.length-reveal,30)));
+        if(frame>=total){clearInterval(iv);finish()}
+      },40);
+      function finish(){
+        body.textContent=plain;
+        item.classList.add('decrypted');
+        item.classList.remove('busy');
+        item.querySelector('.vstatus').textContent='DECRYPTED';
+        b.textContent='✓ CLEAR';
+        if([...document.querySelectorAll('.vault-item')].every(v=>v.classList.contains('decrypted'))){
+          document.getElementById('flag-line').style.display='block';
+        }
+      }
+    });
+  });
+  if(!reduced){
+    setInterval(()=>{
+      if(document.hidden)return;
+      document.querySelectorAll('.vault-item:not(.decrypted):not(.busy) .vbody').forEach(b=>{
+        const t=b.textContent.split('');
+        for(let n=0;n<4;n++){
+          const i=Math.floor(Math.random()*t.length);
+          t[i]=GLYPHS[Math.floor(Math.random()*GLYPHS.length)];
+        }
+        b.textContent=t.join('');
+      });
+    },160);
+  }
+
+  const termOut=document.getElementById('term-out');
+  const termIn=document.getElementById('term-in');
+  const termBody=document.getElementById('term-body');
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function print(html,cls){
+    const d=document.createElement('div');
+    if(cls)d.className=cls;
+    d.innerHTML=html;
+    termOut.appendChild(d);
+    termBody.scrollTop=termBody.scrollHeight;
+  }
+  const commands={
+    help(){print('commands: <span class="hl">about</span> · <span class="hl">dev</span> · <span class="hl">ctf</span> · <span class="hl">mentor</span> · <span class="hl">contact</span> · <span class="hl">open &lt;app&gt;</span> · <span class="hl">whoami</span> · <span class="hl">ls</span> · <span class="hl">neofetch</span> · <span class="hl">model</span> · <span class="hl">clear</span>')},
+    whoami(){print('aayan ahmed — security student, builder, mentor. legally breaks into servers, then explains how to a twelve-year-old.')},
+    ls(){print('about.txt  dev_tools.exe  ctf_vault.exe  mentor.exe  contact.exe')},
+    about(){openApp('about');print('opening about.txt …')},
+    dev(){openApp('dev');print('opening dev_tools.exe …')},
+    ctf(){openApp('ctf');print('opening ctf_vault.exe … records require manual decryption.')},
+    mentor(){openApp('mentor');print('opening mentor.exe …')},
+    contact(){openApp('contact');print('opening contact.exe …')},
+    clear(){termOut.innerHTML=''},
+    model(){print('MODEL <span class="hl">0x41594E484D4544</span> — that is not a serial number, it is hex. try <span class="hl">decode 0x41594E484D4544</span>')},
+    decode(arg){
+      const hex=(arg||'').replace(/^0x/i,'');
+      if(!/^[0-9a-f]+$/i.test(hex)||hex.length%2!==0){print('decode: expects hex, e.g. decode 0x41594E484D4544','err');return}
+      let out='';
+      for(let i=0;i<hex.length;i+=2){
+        const code=parseInt(hex.slice(i,i+2),16);
+        out+=(code>=32&&code<127)?String.fromCharCode(code):'·';
+      }
+      print('decoded: <span class="hl">'+esc(out)+'</span>'+(out==='AYNHMED'?' — flag{model_number_was_a_username}':''));
+    },
+    neofetch(){print('<span class="hl">guest@aayan_os</span>\nOS: AAYAN_OS 2.0 (portfolio)\nShell: aash 2.0\nUptime: since you pressed power\nPackages: js, css, java, python, neural_net\nThemes: neo-brutal blue/cyan/pink\nCPU: caffeine-fueled student\nGPU: rendering this background right now')},
+    sudo(){print('guest is not in the sudoers file. this incident will be reported. (to nobody.)','err')},
+    exit(){print('there is no escape. try <span class="hl">open contact</span> instead.')},
+    open(arg){
+      if(['about','dev','ctf','mentor','contact'].includes(arg)){commands[arg]()}
+      else print('open: unknown app "'+esc(arg||'')+'"','err');
+    }
+  };
+  function runCmd(raw){
+    const input=raw.trim().slice(0,200);
+    print('guest@aayan_os:~$ '+esc(input),'cmd-echo');
+    if(!input)return;
+    const [cmd,...rest]=input.toLowerCase().split(/\s+/);
+    if(Object.prototype.hasOwnProperty.call(commands,cmd))commands[cmd](rest.join(' '));
+    else if(input.includes(';')||input.includes('&&')||input.includes('|'))print('input sanitized. nice try — command injection is mitigated here.','err');
+    else print(esc(cmd)+': command not found. try <span class="hl">help</span>.','err');
+  }
+  termIn.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){runCmd(termIn.value);termIn.value=''}
+  });
+  document.querySelectorAll('.chip').forEach(ch=>{
+    ch.addEventListener('click',()=>{runCmd(ch.dataset.cmd);termIn.focus()});
+  });
+  document.querySelector('.window[data-app="terminal"] .win-body').addEventListener('click',e=>{
+    if(e.target.closest('.chip')||e.target.closest('a'))return;
+    termIn.focus();
+  });
+})();
+</script>
+</body>
+</html>
